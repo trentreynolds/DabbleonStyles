@@ -15,9 +15,11 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--fg-primary);
-  font-family: var(--font-body);
-  font-size: var(--text-base);
-  line-height: var(--leading-body);
+  font-family: var(--type-body-family);
+  font-size: var(--type-body-size);
+  font-weight: var(--type-body-weight);
+  line-height: var(--type-body-line-height);
+  letter-spacing: var(--type-body-letter-spacing);
   font-synthesis-weight: none; /* never fake a weight that isn't loaded */
 }
 
@@ -31,10 +33,34 @@ h1, h2, h3, h4, h5, h6 {
   text-wrap: balance;
 }
 
-h1 { font-size: var(--text-3xl); }
-h2 { font-size: var(--text-2xl); }
-h3 { font-size: var(--text-xl); letter-spacing: var(--tracking-heading); }
-h4 { font-size: var(--text-lg); letter-spacing: var(--tracking-heading); }
+h1 {
+  font-family: var(--type-h1-family);
+  font-size: var(--type-h1-size);
+  font-weight: var(--type-h1-weight);
+  line-height: var(--type-h1-line-height);
+  letter-spacing: var(--type-h1-letter-spacing);
+}
+h2 {
+  font-family: var(--type-h2-family);
+  font-size: var(--type-h2-size);
+  font-weight: var(--type-h2-weight);
+  line-height: var(--type-h2-line-height);
+  letter-spacing: var(--type-h2-letter-spacing);
+}
+h3 {
+  font-family: var(--type-h3-family);
+  font-size: var(--type-h3-size);
+  font-weight: var(--type-h3-weight);
+  line-height: var(--type-h3-line-height);
+  letter-spacing: var(--type-h3-letter-spacing);
+}
+h4 {
+  font-family: var(--type-h4-family);
+  font-size: var(--type-h4-size);
+  font-weight: var(--type-h4-weight);
+  line-height: var(--type-h4-line-height);
+  letter-spacing: var(--type-h4-letter-spacing);
+}
 h5, h6 { font-size: var(--text-md); letter-spacing: var(--tracking-heading); }
 
 p {
@@ -50,19 +76,20 @@ button, input, select, textarea, label, th, nav, .ui {
   line-height: var(--leading-ui);
 }
 
+/* A bare button is the secondary variant. Others are in components.css. */
 button, [role="button"] {
-  min-height: var(--touch-target-min);
-  padding: var(--space-3) var(--space-5);
-  border: var(--border-hairline) solid var(--border);
-  border-radius: var(--radius-md);
-  background: var(--surface);
-  color: var(--fg-primary);
+  min-height: var(--button-min-height);
+  padding: var(--button-padding-y) var(--button-padding-x);
+  border: var(--button-border-width) solid var(--button-secondary-border);
+  border-radius: var(--button-radius);
+  background: var(--button-secondary-bg);
+  color: var(--button-secondary-fg);
   cursor: pointer;
   transition: background var(--motion-duration-fast) var(--motion-ease-standard),
               border-color var(--motion-duration-fast) var(--motion-ease-standard);
 }
 
-button:hover { background: var(--bg-muted); }
+button:hover { background: var(--button-secondary-bg-hover); }
 
 :where(a, button, input, select, textarea, [tabindex]):focus-visible {
   outline: var(--border-thick) solid var(--focus-ring);

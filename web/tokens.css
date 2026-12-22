@@ -100,6 +100,11 @@
   --color-accent-laser-900: #561515;
   --color-page-gradient-from: #F2F1F1;
   --color-page-gradient-to: #DAD9D9;
+  --color-success-dark: #7DB383;
+  --color-warning-dark: #D2A567;
+  --color-danger-dark: #E08B7D;
+  --color-info-dark: #86AFCF;
+  --color-transparent: #00000000;
 
   /* Motion */
   --motion-duration-fast: 120ms;
@@ -135,6 +140,126 @@
   --border-on-inverse: #3D3C37;
   --bg-gradient-from: #F2F1F1;
   --bg-gradient-to: #DAD9D9;
+  --brand: #8C5921;
+  --success: #3F6F44;
+  --warning: #B9803A;
+  --danger: #9E3B2C;
+  --info: #3A5F7D;
+
+  /* Shadow */
+  --shadow-none: 0px 0px 0px 0px #00000000;
+  --shadow-sm: 0px 1px 2px 0px #0F0E0B14;
+  --shadow-md: 0px 4px 12px 0px #0F0E0B1F;
+  --shadow-lg: 0px 12px 32px 0px #0F0E0B29;
+
+  /* Text roles */
+  --type-display-family: "Jost Variable", "Jost", "Avenir Next", "Century Gothic", system-ui, sans-serif;
+  --type-display-size: 3rem;
+  --type-display-line-height: 1.1;
+  --type-display-weight: 600;
+  --type-display-letter-spacing: -0.02em;
+  --type-h1-family: "Jost Variable", "Jost", "Avenir Next", "Century Gothic", system-ui, sans-serif;
+  --type-h1-size: 2.25rem;
+  --type-h1-line-height: 1.1;
+  --type-h1-weight: 600;
+  --type-h1-letter-spacing: -0.02em;
+  --type-h2-family: "Jost Variable", "Jost", "Avenir Next", "Century Gothic", system-ui, sans-serif;
+  --type-h2-size: 1.875rem;
+  --type-h2-line-height: 1.1;
+  --type-h2-weight: 600;
+  --type-h2-letter-spacing: -0.02em;
+  --type-h3-family: "Jost Variable", "Jost", "Avenir Next", "Century Gothic", system-ui, sans-serif;
+  --type-h3-size: 1.5rem;
+  --type-h3-line-height: 1.1;
+  --type-h3-weight: 600;
+  --type-h3-letter-spacing: -0.01em;
+  --type-h4-family: "Jost Variable", "Jost", "Avenir Next", "Century Gothic", system-ui, sans-serif;
+  --type-h4-size: 1.3125rem;
+  --type-h4-line-height: 1.1;
+  --type-h4-weight: 600;
+  --type-h4-letter-spacing: -0.01em;
+  --type-body-family: "Spectral", "Iowan Old Style", "Palatino", Georgia, serif;
+  --type-body-size: 1rem;
+  --type-body-line-height: 1.65;
+  --type-body-weight: 400;
+  --type-body-letter-spacing: 0em;
+  --type-small-family: "Spectral", "Iowan Old Style", "Palatino", Georgia, serif;
+  --type-small-size: 0.875rem;
+  --type-small-line-height: 1.65;
+  --type-small-weight: 400;
+  --type-small-letter-spacing: 0em;
+  --type-caption-family: "Jost Variable", "Jost", "Avenir Next", "Century Gothic", system-ui, sans-serif;
+  --type-caption-size: 0.8125rem;
+  --type-caption-line-height: 1.45;
+  --type-caption-weight: 400;
+  --type-caption-letter-spacing: 0em;
+
+  /* Components */
+  --button-padding-x: 1rem;
+  --button-padding-y: 0.5rem;
+  --button-min-height: 44px;
+  --button-radius: 4px;
+  --button-border-width: 1px;
+  --button-font-family: "Jost Variable", "Jost", "Avenir Next", "Century Gothic", system-ui, sans-serif;
+  --button-font-size: 0.875rem;
+  --button-font-weight: 400;
+  --button-primary-bg: #8C5921;
+  --button-primary-fg: #FFFFFF;
+  --button-primary-border: #8C5921;
+  --button-primary-bg-hover: #73481B;
+  --button-primary-fg-hover: #FFFFFF;
+  --button-primary-border-hover: #73481B;
+  --button-primary-bg-disabled: #F2F2EF;
+  --button-primary-fg-disabled: #78776F;
+  --button-primary-border-disabled: #E4E3DE;
+  --button-secondary-bg: #FFFFFF;
+  --button-secondary-fg: #181713;
+  --button-secondary-border: #E4E3DE;
+  --button-secondary-bg-hover: #F2F2EF;
+  --button-secondary-fg-hover: #181713;
+  --button-secondary-border-hover: #E4E3DE;
+  --button-secondary-bg-disabled: #F2F2EF;
+  --button-secondary-fg-disabled: #78776F;
+  --button-secondary-border-disabled: #E4E3DE;
+  --button-ghost-bg: #00000000;
+  --button-ghost-fg: #8C5921;
+  --button-ghost-border: #00000000;
+  --button-ghost-bg-hover: #FBF5EC;
+  --button-ghost-fg-hover: #73481B;
+  --button-ghost-border-hover: #00000000;
+  --button-ghost-bg-disabled: #00000000;
+  --button-ghost-fg-disabled: #78776F;
+  --button-ghost-border-disabled: #00000000;
+  --card-padding: 1.5rem;
+  --card-radius: 8px;
+  --card-shadow: 0px 0px 0px 0px #00000000;
+  --card-border-width: 1px;
+  --card-border-color: #E4E3DE;
+  --card-bg: #FFFFFF;
+  --input-height: 44px;
+  --input-padding-x: 0.75rem;
+  --input-radius: 4px;
+  --input-border-width: 1px;
+  --input-border-color: #CFCEC8;
+  --input-bg: #FFFFFF;
+  --input-fg: #181713;
+  --input-focus-ring-color: #B9803A;
+  --input-focus-ring-width: 2px;
+  --nav-bg: #FFFFFF;
+  --nav-fg: #575650;
+  --nav-fg-hover: #181713;
+  --nav-fg-active: #181713;
+  --nav-indicator: #8C5921;
+  --nav-border-color: #E4E3DE;
+  --nav-border-width: 1px;
+  --nav-padding-y: 0.75rem;
+  --nav-gap: 1rem;
+  --nav-font-size: 1rem;
+  --badge-padding-x: 0.5rem;
+  --badge-padding-y: 0.125rem;
+  --badge-radius: 9999px;
+  --badge-border-width: 1px;
+  --badge-font-size: 0.8125rem;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -159,6 +284,42 @@
     --border-on-inverse: #575650;
     --bg-gradient-from: #181713;
     --bg-gradient-to: #0F0E0B;
+    --brand: #D2A567;
+    --success: #7DB383;
+    --warning: #D2A567;
+    --danger: #E08B7D;
+    --info: #86AFCF;
+    --button-primary-bg: #D2A567;
+    --button-primary-fg: #0F0E0B;
+    --button-primary-border: #D2A567;
+    --button-primary-bg-hover: #E4C69C;
+    --button-primary-fg-hover: #0F0E0B;
+    --button-primary-border-hover: #E4C69C;
+    --button-primary-bg-disabled: #272621;
+    --button-primary-border-disabled: #272621;
+    --button-secondary-bg: #181713;
+    --button-secondary-fg: #F2F2EF;
+    --button-secondary-border: #272621;
+    --button-secondary-bg-hover: #272621;
+    --button-secondary-fg-hover: #F2F2EF;
+    --button-secondary-border-hover: #272621;
+    --button-secondary-bg-disabled: #272621;
+    --button-secondary-border-disabled: #272621;
+    --button-ghost-fg: #D2A567;
+    --button-ghost-bg-hover: #2A1A0A;
+    --button-ghost-fg-hover: #E4C69C;
+    --card-border-color: #272621;
+    --card-bg: #181713;
+    --input-border-color: #3D3C37;
+    --input-bg: #181713;
+    --input-fg: #F2F2EF;
+    --input-focus-ring-color: #D2A567;
+    --nav-bg: #181713;
+    --nav-fg: #A9A8A1;
+    --nav-fg-hover: #F2F2EF;
+    --nav-fg-active: #F2F2EF;
+    --nav-indicator: #D2A567;
+    --nav-border-color: #272621;
   }
 }
 
@@ -183,6 +344,42 @@
   --border-on-inverse: #575650;
   --bg-gradient-from: #181713;
   --bg-gradient-to: #0F0E0B;
+  --brand: #D2A567;
+  --success: #7DB383;
+  --warning: #D2A567;
+  --danger: #E08B7D;
+  --info: #86AFCF;
+  --button-primary-bg: #D2A567;
+  --button-primary-fg: #0F0E0B;
+  --button-primary-border: #D2A567;
+  --button-primary-bg-hover: #E4C69C;
+  --button-primary-fg-hover: #0F0E0B;
+  --button-primary-border-hover: #E4C69C;
+  --button-primary-bg-disabled: #272621;
+  --button-primary-border-disabled: #272621;
+  --button-secondary-bg: #181713;
+  --button-secondary-fg: #F2F2EF;
+  --button-secondary-border: #272621;
+  --button-secondary-bg-hover: #272621;
+  --button-secondary-fg-hover: #F2F2EF;
+  --button-secondary-border-hover: #272621;
+  --button-secondary-bg-disabled: #272621;
+  --button-secondary-border-disabled: #272621;
+  --button-ghost-fg: #D2A567;
+  --button-ghost-bg-hover: #2A1A0A;
+  --button-ghost-fg-hover: #E4C69C;
+  --card-border-color: #272621;
+  --card-bg: #181713;
+  --input-border-color: #3D3C37;
+  --input-bg: #181713;
+  --input-fg: #F2F2EF;
+  --input-focus-ring-color: #D2A567;
+  --nav-bg: #181713;
+  --nav-fg: #A9A8A1;
+  --nav-fg-hover: #F2F2EF;
+  --nav-fg-active: #F2F2EF;
+  --nav-indicator: #D2A567;
+  --nav-border-color: #272621;
 }
 
 /* Worlds */
@@ -191,14 +388,35 @@
   --accent-hover: #A12828;
   --accent-subtle: #FDF7F7;
   --focus-ring: #D75D5D;
+  --brand: #BB2F2F;
+  --button-primary-bg: #BB2F2F;
+  --button-primary-border: #BB2F2F;
+  --button-primary-bg-hover: #A12828;
+  --button-primary-border-hover: #A12828;
+  --button-ghost-fg: #BB2F2F;
+  --button-ghost-bg-hover: #FDF7F7;
+  --button-ghost-fg-hover: #A12828;
+  --input-focus-ring-color: #D75D5D;
+  --nav-indicator: #BB2F2F;
 }
 
 @media (prefers-color-scheme: dark) {
-  [data-world="artist-laser"]:not([data-theme="light"]) {
+  :root:not([data-theme="light"]) [data-world="artist-laser"]:not([data-theme="light"]),
+  :root[data-world="artist-laser"]:not([data-theme="light"]) {
     --accent: #E59999;
     --accent-hover: #F4D4D4;
     --accent-subtle: #561515;
     --focus-ring: #E59999;
+    --brand: #E59999;
+    --button-primary-bg: #E59999;
+    --button-primary-border: #E59999;
+    --button-primary-bg-hover: #F4D4D4;
+    --button-primary-border-hover: #F4D4D4;
+    --button-ghost-fg: #E59999;
+    --button-ghost-bg-hover: #561515;
+    --button-ghost-fg-hover: #F4D4D4;
+    --input-focus-ring-color: #E59999;
+    --nav-indicator: #E59999;
   }
 }
 
@@ -207,10 +425,30 @@
   --accent-hover: #F4D4D4;
   --accent-subtle: #561515;
   --focus-ring: #E59999;
+  --brand: #E59999;
+  --button-primary-bg: #E59999;
+  --button-primary-border: #E59999;
+  --button-primary-bg-hover: #F4D4D4;
+  --button-primary-border-hover: #F4D4D4;
+  --button-ghost-fg: #E59999;
+  --button-ghost-bg-hover: #561515;
+  --button-ghost-fg-hover: #F4D4D4;
+  --input-focus-ring-color: #E59999;
+  --nav-indicator: #E59999;
 }
 [data-world="artist-laser"][data-theme="dark"] {
   --accent: #E59999;
   --accent-hover: #F4D4D4;
   --accent-subtle: #561515;
   --focus-ring: #E59999;
+  --brand: #E59999;
+  --button-primary-bg: #E59999;
+  --button-primary-border: #E59999;
+  --button-primary-bg-hover: #F4D4D4;
+  --button-primary-border-hover: #F4D4D4;
+  --button-ghost-fg: #E59999;
+  --button-ghost-bg-hover: #561515;
+  --button-ghost-fg-hover: #F4D4D4;
+  --input-focus-ring-color: #E59999;
+  --nav-indicator: #E59999;
 }

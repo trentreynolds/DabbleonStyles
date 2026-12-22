@@ -27,9 +27,9 @@ public extension DS {
     // before the token set does.
 
     enum Font {
-        static let display  = "Jost"
-        static let ui       = "Jost"
-        static let body     = "Spectral"
+        static let display  = DS.FontFamily.display
+        static let ui       = DS.FontFamily.ui
+        static let body     = DS.FontFamily.body
 
         /// Headlines, empty states, onboarding.
         public static func display(_ size: CGFloat, weight: SwiftUI.Font.Weight = .semibold) -> SwiftUI.Font {
@@ -67,19 +67,23 @@ public extension DS {
     // MARK: - Ready-made styles
 
     enum TextStyle {
-        public static var displayLarge: SwiftUI.Font { Font.display(TextSize.s4xl) }
-        public static var displayMedium: SwiftUI.Font { Font.display(TextSize.s3xl) }
-        public static var displaySmall: SwiftUI.Font { Font.display(TextSize.s2xl) }
+        private static func role(_ family: String, _ size: CGFloat, _ weight: SwiftUI.Font.Weight) -> SwiftUI.Font {
+            .custom(family, size: size).weight(weight)
+        }
 
-        public static var headline: SwiftUI.Font { Font.display(TextSize.xl) }
+        public static var displayLarge: SwiftUI.Font { role(TypeRole.Display.family, TypeRole.Display.size, TypeRole.Display.weight) }
+        public static var displayMedium: SwiftUI.Font { role(TypeRole.H1.family, TypeRole.H1.size, TypeRole.H1.weight) }
+        public static var displaySmall: SwiftUI.Font { role(TypeRole.H2.family, TypeRole.H2.size, TypeRole.H2.weight) }
+
+        public static var headline: SwiftUI.Font { role(TypeRole.H3.family, TypeRole.H3.size, TypeRole.H3.weight) }
         public static var subheadline: SwiftUI.Font { Font.ui(TextSize.md, weight: .medium) }
 
         public static var bodyLarge: SwiftUI.Font { Font.body(TextSize.md) }
-        public static var bodyDefault: SwiftUI.Font { Font.body(TextSize.base) }
-        public static var bodySmall: SwiftUI.Font { Font.body(TextSize.sm) }
+        public static var bodyDefault: SwiftUI.Font { role(TypeRole.Body.family, TypeRole.Body.size, TypeRole.Body.weight) }
+        public static var bodySmall: SwiftUI.Font { role(TypeRole.Small.family, TypeRole.Small.size, TypeRole.Small.weight) }
 
         public static var label: SwiftUI.Font { Font.ui(TextSize.sm, weight: .medium) }
-        public static var caption: SwiftUI.Font { Font.ui(TextSize.xs) }
+        public static var caption: SwiftUI.Font { role(TypeRole.Caption.family, max(TypeRole.Caption.size, Constraint.uiFontMinSize), TypeRole.Caption.weight) }
         public static var eyebrow: SwiftUI.Font { Font.ui(TextSize.xs, weight: .semibold) }
     }
 }
@@ -88,17 +92,18 @@ public extension DS {
 
 public extension Color {
 
-    /// Hex initialiser used by the generated token file. Accepts "#RRGGBB".
+    /// Hex initialiser used by the generated token file. Accepts "#RRGGBB" and "#RRGGBBAA".
     init(hex: String) {
         let s = hex.hasPrefix("#") ? String(hex.dropFirst()) : hex
         var v: UInt64 = 0
         Scanner(string: s).scanHexInt64(&v)
+        if s.count != 8 { v = v << 8 | 0xFF }
         self.init(
             .sRGB,
-            red:   Double((v >> 16) & 0xFF) / 255,
-            green: Double((v >> 8) & 0xFF) / 255,
-            blue:  Double(v & 0xFF) / 255,
-            opacity: 1
+            red:   Double((v >> 24) & 0xFF) / 255,
+            green: Double((v >> 16) & 0xFF) / 255,
+            blue:  Double((v >> 8) & 0xFF) / 255,
+            opacity: Double(v & 0xFF) / 255
         )
     }
 
