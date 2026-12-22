@@ -1,4 +1,4 @@
-import type { Deploy, Experiment, OpenExperiment, PushPlan, PushRecord, PushRequest, Site, SiteState, Snapshot, Tokens, Ui } from './types'
+import type { Deploy, EditNote, Experiment, OpenExperiment, OpenedSite, PushPlan, PushRecord, PushRequest, Site, SitePage, SiteState, Snapshot, Tokens, Ui } from './types'
 
 export class Refused extends Error {
   constructor(message: string, public details: string[] = []) { super(message) }
@@ -24,7 +24,7 @@ export const api = {
   fork: (id: string, name: string, version?: number) => call<Experiment>('fork', { id, name, version }),
   rename: (id: string, name: string) => call('rename', { id, name }),
   remove: (id: string) => call('remove', { id }),
-  edit: (id: string, changes: { path: string; type: string; token: unknown }[], label?: string) => call('edit', { id, changes, label }),
+  edit: (id: string, changes: { path: string; type: string; token: unknown }[], note: EditNote = {}) => call('edit', { id, changes, ...note }),
   undoEntry: (id: string, entryId: string) => call('undoEntry', { id, entryId }),
   saveVersion: (id: string, note: string) => call<number>('saveVersion', { id, note }),
   restore: (id: string, n: number) => call('restore', { id, n }),
@@ -33,8 +33,13 @@ export const api = {
   saveSite: (site: Site) => call<Site>('saveSite', site),
   removeSite: (id: string) => call('removeSite', { id }),
   site: (id: string) => call<SiteState>('site', { id }),
+  openSite: (id: string, experimentId: string | null) => call<OpenedSite>('openSite', { id, experimentId }),
+  pages: (id: string) => call<SitePage[]>('pages', { id }),
   importSite: (id: string, name: string) => call<Experiment>('importSite', { id, name }),
   plan: (request: PushRequest) => call<PushPlan>('plan', request),
   push: (request: PushRequest, expected: string) => call<PushRecord>('push', { ...request, expected }),
+  /** The answer to something Claude asked this window to do. */
+  answer: (id: string, answer: { result?: unknown; error?: string; details?: string[] }) => call('answer', { id, ...answer }),
+  focused: (window: string) => call('focused', { window }),
   deploy: (id: string) => call<Deploy>('deploy', { id }),
 }

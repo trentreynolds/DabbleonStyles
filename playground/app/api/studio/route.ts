@@ -1,8 +1,11 @@
 import type { PushRequest, Site, Ui } from '../../../lib/types'
+import { cssFiles, indexCss } from '../../../lib/server/css'
 import { checkSite, deployStatus, readSite } from '../../../lib/server/git'
 import { refuse } from '../../../lib/server/guard'
-import { executePush, planPush } from '../../../lib/server/push'
+import { checkPullRequests, executePush, planPush } from '../../../lib/server/push'
+import { sitePages } from '../../../lib/server/replica'
 import * as store from '../../../lib/server/store'
+import { answer, focused } from '../../../lib/server/window'
 
 export const runtime = 'nodejs'
 
@@ -14,7 +17,7 @@ const actions: Record<string, (a: any) => unknown> = {
   fork: ({ id, name, version }) => store.forkExperiment(id, name, version ?? null),
   rename: ({ id, name }) => store.renameExperiment(id, name),
   remove: ({ id }) => store.deleteExperiment(id),
-  edit: ({ id, changes, label }) => store.editDraft(id, changes, 'you', label),
+  edit: ({ id, changes, label, touched, by }) => store.editDraft(id, changes, by === 'claude' ? 'claude' : 'you', label, touched),
   undoEntry: ({ id, entryId }) => store.undoEntry(id, entryId),
   saveVersion: ({ id, note }) => store.saveVersion(id, note),
   restore: ({ id, n }) => store.restoreVersion(id, n),
@@ -28,10 +31,22 @@ const actions: Record<string, (a: any) => unknown> = {
   },
   removeSite: ({ id }) => store.removeSite(id),
   site: ({ id }) => readSite(store.siteById(id)),
+  /** Everything needed to work on a site: its draft, brought up to date, and where its styles are written. */
+  openSite: async ({ id, experimentId }) => {
+    const site = store.siteById(id)
+    const state = await readSite(site)
+    checkPullRequests(site).catch(() => {}) // GitHub being out of reach is no reason not to work
+    const opened = store.draftForSite(site, state.tokens, experimentId)
+    store.setUi({ siteId: id, experimentId: opened })
+    return { experimentId: opened, state, sources: indexCss(await cssFiles(site, state.commit)) }
+  },
+  pages: ({ id }) => sitePages(store.siteById(id)),
+  answer,
+  focused,
   importSite: async ({ id, name }) => {
     const site = store.siteById(id)
     const { tokens, commit } = await readSite(site)
-    return store.createExperiment(name || `${site.name} draft`, tokens, { siteId: id, note: `Imported from ${site.name} at ${commit.slice(0, 7)}` })
+    return store.createExperiment(name || `${site.name} draft`, tokens, { siteId: id, base: tokens, note: `Imported from ${site.name} at ${commit.slice(0, 7)}` })
   },
 
   plan: async (request: PushRequest) => (await planPush(request)).plan,

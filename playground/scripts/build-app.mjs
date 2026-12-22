@@ -1,9 +1,9 @@
 // Builds Style Studio.app and puts it in Applications. Run it again after
 // changing the app or updating this repo.   npm run app
 
-import { execFileSync } from 'node:child_process'
-import { chmodSync, copyFileSync, cpSync, existsSync, mkdirSync, rmSync } from 'node:fs'
-import { homedir } from 'node:os'
+import { execFileSync, spawn } from 'node:child_process'
+import { chmodSync, copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, rmSync } from 'node:fs'
+import { homedir, tmpdir } from 'node:os'
 import path from 'node:path'
 
 const here = path.join(import.meta.dirname, '..')
@@ -25,7 +25,8 @@ rmSync(bundle, { recursive: true, force: true })
 const server = path.join(bundle, 'server')
 const app = path.join(server, 'playground')
 mkdirSync(path.join(server, 'bin'), { recursive: true })
-for (const part of ['.next', 'node_modules', 'server.js', 'package.json']) cpSync(path.join(here, '.next/standalone/playground', part), path.join(app, part), { recursive: true, verbatimSymlinks: true })
+// Links become real folders, because Tauri leaves linked ones out of the app.
+for (const part of ['.next', 'node_modules', 'server.js', 'package.json']) cpSync(path.join(here, '.next/standalone/playground', part), path.join(app, part), { recursive: true, dereference: true })
 cpSync(path.join(here, '.next/static'), path.join(app, '.next/static'), { recursive: true })
 mkdirSync(path.join(server, 'tokens'))
 copyFileSync(path.join(repo, 'tokens/tokens.json'), path.join(server, 'tokens/tokens.json'))
@@ -43,6 +44,7 @@ run('npx', 'tauri', 'build', '--bundles', 'app')
 
 const built = path.join(tauri, 'target/release/bundle/macos/Style Studio.app')
 if (!existsSync(built)) stop('The build finished without making an app.')
+if (!(await answers(path.join(built, 'Contents/Resources/server')))) stop('The app was built but its server doesn’t work, so it wasn’t installed.')
 if (process.argv.includes('--no-install')) {
   console.log(`\nBuilt ${built}`)
 } else {
@@ -50,4 +52,19 @@ if (process.argv.includes('--no-install')) {
   rmSync(installed, { recursive: true, force: true })
   execFileSync('ditto', [built, installed])
   console.log(`\nStyle Studio is in Applications. If it was already open, quit and reopen it.`)
+}
+
+/** Starts the finished app's own server with an empty library and asks it something. */
+async function answers(folder) {
+  const port = 4499
+  const home = mkdtempSync(path.join(tmpdir(), 'style-studio-'))
+  const child = spawn(path.join(folder, 'bin/node'), [path.join(folder, 'start.mjs')], { cwd: folder, env: { ...env, PORT: port, STYLE_STUDIO_PORT: port, HOSTNAME: 'localhost', NODE_ENV: 'production', STYLE_STUDIO_HOME: home }, stdio: ['pipe', 'inherit', 'inherit'] })
+  try {
+    for (let i = 0; i < 100 && child.exitCode === null; i++) {
+      const answer = await fetch(`http://localhost:${port}/api/studio`).catch(() => null)
+      if (answer) return answer.ok && (await answer.json()).app === 'style-studio'
+      await new Promise((done) => setTimeout(done, 100))
+    }
+    return false
+  } finally { child.kill(); rmSync(home, { recursive: true, force: true }) }
 }

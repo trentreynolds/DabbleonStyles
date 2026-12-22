@@ -18,6 +18,7 @@ export const ELEMENTS = [
   { id: "shape", name: "Radius and borders", groups: ["radius", "borderWidth"] },
   { id: "shadows", name: "Shadows", groups: ["shadow"] },
   { id: "motion", name: "Motion and limits", groups: ["motion", "constraint"] },
+  { id: "local", name: "Single elements", groups: ["local"] },
 ];
 
 export const elementOf = (path) => {
@@ -72,8 +73,13 @@ export function applyChanges(tokens, changes) {
   for (const { path, type, token } of changes) {
     if (token) { put(next, path, token, type); continue; }
     const keys = path.split(".");
-    const parent = keys.slice(0, -1).reduce((o, k) => o?.[k], next);
-    if (parent) delete parent[keys.at(-1)];
+    // Then any group left with nothing in it, so removing undoes adding exactly.
+    for (let depth = keys.length - 1; depth >= 0; depth--) {
+      const parent = keys.slice(0, depth).reduce((o, k) => o?.[k], next);
+      if (!parent) continue;
+      if (depth < keys.length - 1 && Object.keys(parent[keys[depth]] ?? {}).length) break;
+      delete parent[keys[depth]];
+    }
   }
   return next;
 }

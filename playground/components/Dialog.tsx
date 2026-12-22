@@ -4,12 +4,12 @@ import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import type { Refused } from '../lib/client'
 import styles from './studio.module.css'
 
-export function Dialog({ title, intro, wide, footer, onClose, children }: { title: string; intro?: ReactNode; wide?: boolean; footer?: ReactNode; onClose: () => void; children: ReactNode }) {
+export function Dialog({ title, intro, footer, onClose, children }: { title: string; intro?: ReactNode; footer?: ReactNode; onClose: () => void; children: ReactNode }) {
   const ref = useRef<HTMLDialogElement>(null)
   const id = useId()
   useEffect(() => { if (!ref.current?.open) ref.current?.showModal() }, [])
   return (
-    <dialog ref={ref} className={`${styles.dialog} ${wide ? styles.wide : ''}`} onClose={onClose} aria-labelledby={id}>
+    <dialog ref={ref} className={styles.dialog} onClose={onClose} aria-labelledby={id}>
       <header>
         <div>
           <h2 id={id}>{title}</h2>
