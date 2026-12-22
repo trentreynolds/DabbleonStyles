@@ -8,6 +8,7 @@
     "tokens:check": "node scripts/build-tokens.mjs --check",
     "test": "node --test scripts/lib/*.test.mjs",
     "studio": "npm --prefix playground install --no-audit --no-fund && npm --prefix playground run dev",
+    "app": "npm --prefix playground install --no-audit --no-fund && npm --prefix playground run app",
     "playground": "npm run studio"
   }
 }

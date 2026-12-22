@@ -94,7 +94,7 @@ VStack(alignment: .leading, spacing: DS.Space.s5) {
 
 ## Changing a token
 
-Run `npm run studio`, or edit `tokens/tokens.json` by hand and then:
+Open Style Studio, or edit `tokens/tokens.json` by hand and then:
 
 ```bash
 npm run tokens

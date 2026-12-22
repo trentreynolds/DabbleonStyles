@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <meta charset="utf-8" />
+  <title>Style Studio</title>
+  <link rel="stylesheet" href="tokens.css" />
+  <style>
+    body { margin: 0; min-height: 100vh; display: grid; place-content: center; padding: var(--space-8); text-align: center; background: var(--bg); color: var(--fg-secondary); font-family: var(--font-ui); font-size: var(--ui-font-min-size) }
+  </style>
+  <p id="message" role="status">Opening Style Studio…</p>
+  <script>
+    const messages = {
+      busy: 'Another program is using port 4400, which Style Studio needs. Quit that program, then open Style Studio again.',
+      failed: 'Style Studio’s server didn’t start. Quit and open it again. If that doesn’t help, look in Library/Logs/Style Studio.log.',
+    }
+    window.showProblem = () => { document.getElementById('message').textContent = messages[window.problem] }
+    if (window.problem) window.showProblem()
+  </script>
+</html>

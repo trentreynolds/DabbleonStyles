@@ -1,0 +1,15 @@
+<!-- Three swatch cards, fanned. Colors are neutral 900, 50, 200, 700 and accent 500, 300.
+     After changing this, export icon.png at 1024px, then: npx tauri icon src-tauri/icons/icon.png -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <rect x="100" y="100" width="824" height="824" rx="186" fill="#181713"/>
+  <g transform="translate(512 760)">
+    <rect x="-140" y="-480" width="280" height="430" rx="28" fill="#8C5921" transform="rotate(-24)"/>
+    <rect x="-140" y="-490" width="280" height="430" rx="28" fill="#D2A567" transform="rotate(0)"/>
+    <g transform="rotate(24)">
+      <rect x="-140" y="-480" width="280" height="430" rx="28" fill="#FAFAF8"/>
+      <rect x="-100" y="-440" width="200" height="190" rx="14" fill="#E4E3DE"/>
+      <rect x="-100" y="-215" width="200" height="30" rx="15" fill="#3D3C37"/>
+      <rect x="-100" y="-160" width="120" height="30" rx="15" fill="#3D3C37"/>
+    </g>
+  </g>
+</svg>

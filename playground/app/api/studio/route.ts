@@ -43,6 +43,11 @@ const actions: Record<string, (a: any) => unknown> = {
   },
 }
 
+/** Lets the Mac app tell a running Style Studio from anything else on the port. */
+export function GET(request: Request) {
+  return refuse(request) ?? Response.json({ app: 'style-studio' })
+}
+
 export async function POST(request: Request) {
   const refused = refuse(request, { requireOrigin: true })
   if (refused) return refused
