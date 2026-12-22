@@ -14,6 +14,7 @@ commercial use, self-hosting, and app embedding. See [`LICENSES.md`](LICENSES.md
 ```
 tokens/tokens.json      ← source of truth
 playground/             ← Style Studio, the app for trying styles and pushing them
+playground/src-tauri/   ← the Mac window around it
 scripts/build-tokens.mjs  → generates the files marked GENERATED
 scripts/lib/tokens.mjs    → the token logic the generator and the app share
 scripts/lib/elements.mjs  → which tokens make up a button, a card, … and how they merge
@@ -39,12 +40,26 @@ CLAUDE.md               ← rules for Claude Code when building UI
 
 ## Style Studio
 
+Style Studio is a Mac app. Build it and put it in Applications with:
+
 ```bash
-npm run studio
+npm run app
 ```
 
-Then open http://localhost:4400. It runs only on this Mac and uses the Git and
-GitHub sign-ins you already have.
+Open it like any other app; to keep it in the Dock, right-click its icon there and
+choose Options → Keep in Dock. It runs only on this Mac and uses the Git and GitHub
+sign-ins you already have. Closing the window quits it.
+
+The app is a copy, so run `npm run app` again after changing its code, or
+after changing `tokens/tokens.json`, which new experiments start from. Your
+experiments are kept separately and aren't affected. Building needs
+[Rust](https://rustup.rs) and Xcode's command line tools; using the app doesn't.
+
+To work on Style Studio itself, `npm run studio` runs it at http://localhost:4400
+and picks up code changes as you save. If that is running, the app shows it
+instead of starting its own copy.
+
+If the app won't open, its log is `~/Library/Logs/Style Studio.log`.
 
 ### The library
 
@@ -91,7 +106,7 @@ version each one came from. **History** reads that back, with the deploy status.
 
 ### Letting Claude edit
 
-While the app is running, Claude Code can connect to it:
+While the app is open, Claude Code can connect to it:
 
 ```bash
 claude mcp add --transport http style-studio http://localhost:4400/api/mcp

@@ -9,9 +9,14 @@ node_modules/
 # Claude Code per-machine settings — CLAUDE.md is the shared part.
 .claude/settings.local.json
 
-# Style Playground
+# Style Studio
 .next/
 next-env.d.ts
 *.tsbuildinfo
 # Written by `next dev` on every start
 playground/AGENTS.md
+
+# Built by `npm run app`
+playground/src-tauri/target/
+playground/src-tauri/bundle/
+playground/src-tauri/gen/

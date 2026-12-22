@@ -312,3 +312,20 @@ can be styled and pushed on their own. They point at existing base tokens; the
 values are a starting point.
 
 **Revisit if:** sites drift so far apart that sharing token names stops helping.
+
+---
+
+## 0013 — Style Studio ships as a Mac app
+**Date:** 2026-12 · **Status:** adopted
+
+`npm run app` builds Style Studio.app with Tauri. It carries the built server and
+its own copy of Node, so opening it needs no terminal and no checkout of this repo.
+
+- **The window has no special powers.** The page can't call into the Mac side;
+  Git, files and pushes still go through the server's own checks.
+- **The server stops with the app**, even after a force quit. It keeps port 4400,
+  because that is the address Claude connects to.
+- **Signed for this Mac only.** Giving it to someone else would need an Apple
+  developer certificate and notarization.
+
+**Revisit if:** anyone else needs the app, or it should update itself.
