@@ -329,3 +329,28 @@ its own copy of Node, so opening it needs no terminal and no checkout of this re
   developer certificate and notarization.
 
 **Revisit if:** anyone else needs the app, or it should update itself.
+
+---
+
+## 0014 — Style Studio: change what you click
+**Date:** 2026-12 · **Status:** adopted
+
+The first version was organized by token, so changing a heading meant knowing
+which token it used. Now you click the thing itself on a copy of the page, and the
+tools for it appear below. The token list is still there, behind the ⋯ menu.
+
+- **`local.*` tokens** hold a style that belongs to one element. They exist only in
+  a site's own `tokens.json`, never in this repo's. `$extensions["com.dabbleon.use"]`
+  records the file, rule and property that uses each one. Pushing one also edits
+  that line of the site's CSS, so there is still no raw value at a call site.
+- **"Only this" is the default**, and every other choice says how far it reaches.
+  Otherwise a shared style gets changed site-wide by accident.
+- **The preview is a copy with its scripts removed.** Clicks select instead of
+  following links, and nothing on the live site can change.
+- **Claude uses the same window**, through the same selection and tools. It can open
+  the push window but not push (0012 still holds).
+
+This replaces the Split and Flip views and the prepared push from 0012.
+
+**Revisit if:** a site collects many `local.*` styles that say the same thing. That is
+a sign a shared token is missing.

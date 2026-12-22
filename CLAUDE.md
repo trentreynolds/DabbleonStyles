@@ -42,6 +42,9 @@ own `CLAUDE.md`), these rules apply to any UI work in that project.
 - **A site can have its own `styles/tokens.json`.** In that site, it is the source
   of truth for values, not this repo's file. `tokens.meta.json` beside it is
   written by Style Studio; don't edit it.
+- `local.*` tokens appear only in a site's file. Style Studio writes them for one
+  element each and wires them into that element's CSS (decision 0014). Don't reuse
+  one elsewhere or add them by hand; if two places need it, it should be a shared token.
 - `scripts/lib/elements.mjs` decides which tokens belong to which element. A new
   component group needs an entry there, or Style Studio can't push it alone.
 - **Figma is not part of this flow.** Nothing syncs from it. If a design in

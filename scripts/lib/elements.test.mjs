@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { changedPaths, conflicts, elementOf, merge } from "./elements.mjs";
+import { applyChanges, changedPaths, changesBetween, conflicts, elementOf, merge } from "./elements.mjs";
 import { flatten, getToken, resolve, toCss, validate, withValue, withoutOverride } from "./tokens.mjs";
 
 const site = JSON.parse(readFileSync(new URL("../../tokens/tokens.json", import.meta.url), "utf8"));
@@ -79,4 +79,22 @@ test("overrides are checked like any other value", () => {
   assert.match(validate(withValue(site, "card.radius", "$value", "red", "phone")).join(), /card\.radius \(phone\)/);
   assert.match(validate(withValue(site, "card.radius", "$value", "4px", "watch")).join(), /unknown size/);
   assert.match(validate(withValue(site, "radius.lg", "$value", "{card.radius}", "phone")).join(), /Alias loop/);
+});
+
+test("taking a new single-element style away leaves the file as it was", () => {
+  const token = { $value: "20px" };
+  const added = applyChanges(site, [{ path: "local.hero.size", type: "dimension", token }]);
+  assert.deepEqual(getToken(added, "local.hero.size").$value, "20px");
+  assert.equal(elementOf("local.hero.size"), "local");
+  assert.match(toCss(added), /--local-hero-size: 20px;/);
+  const removed = applyChanges(added, [{ path: "local.hero.size", type: "dimension", token: null }]);
+  assert.deepEqual(removed, site);
+  assert.deepEqual(changesBetween(site, removed), []);
+});
+
+test("taking one style away keeps the others in its group", () => {
+  const both = applyChanges(site, ["size", "color"].map((n) => ({ path: `local.hero.${n}`, type: n === "size" ? "dimension" : "color", token: { $value: n === "size" ? "20px" : "#112233" } })));
+  const next = applyChanges(both, [{ path: "local.hero.size", type: "dimension", token: null }]);
+  assert.equal(getToken(next, "local.hero.size"), undefined);
+  assert.equal(getToken(next, "local.hero.color").$value, "#112233");
 });

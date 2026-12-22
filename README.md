@@ -51,8 +51,8 @@ choose Options → Keep in Dock. It runs only on this Mac and uses the Git and G
 sign-ins you already have. Closing the window quits it.
 
 The app is a copy, so run `npm run app` again after changing its code, or
-after changing `tokens/tokens.json`, which new experiments start from. Your
-experiments are kept separately and aren't affected. Building needs
+after changing `tokens/tokens.json`, which new drafts can start from. Your
+drafts are kept separately and aren't affected. Building needs
 [Rust](https://rustup.rs) and Xcode's command line tools; using the app doesn't.
 
 To work on Style Studio itself, `npm run studio` runs it at http://localhost:4400
@@ -61,48 +61,56 @@ instead of starting its own copy.
 
 If the app won't open, its log is `~/Library/Logs/Style Studio.log`.
 
-### The library
+### Changing something
 
-An **experiment** is a complete set of styles you can change freely. No site
-changes until you push. Create one from a site as it is now, or from Dabbleon
-Styles; duplicate it, save versions, and restore or fork any version.
+1. **Click anything** in the preview. It is a copy of the page, so links don't fire
+   and the live site is never touched. Arrow keys move between elements too.
+2. **Change it** in the toolbar below. Only what that element can change is shown;
+   **More options** has the rest. Click a swatch for the color picker, or type the
+   color's number. Close with the x or Esc.
+3. **Tick it** in the Changes list on the right.
+4. **Push to site**, look it over, and click **Push**. By default this opens a pull
+   request; a site can be set to go straight to its branch, which goes live. A
+   second push before the first is merged joins the same pull request.
 
-Edits save as you make them. **Save version** marks a point to come back to.
-**Take from…** brings elements, such as cards, in from another experiment.
+**Only this** changes the one element. **Everywhere it's used** changes the shared
+style behind it, and says how many places on the page that is. The toolbar goes
+back to "only this" each time you select something.
 
-Experiments live in `~/Library/Application Support/Style Studio/library`, as
-plain JSON you can back up or keep in Git. The Library window can point the app
-at a different folder. Deleted experiments go to the `Deleted` folder there.
+On Phone or Tablet, **Only phones** (or tablets) keeps a change to that size. Phone is
+390px wide, tablet 768px and desktop 1280px. The Swift output leaves size changes out.
 
-### Sizes
+Edits save as you make them. **Show original** compares with the site. The **⋯** menu
+has the rest: every style as a list, a dark preview, saved versions, other drafts,
+sites, and what has been pushed.
 
-Phone is 390px wide, tablet 768px and desktop 1280px. While viewing one size,
-**Phone only** (or the matching size) on a control makes a change just for it.
-It becomes a media query in the CSS. The Swift output leaves size changes out.
+### Drafts and the library
+
+A **draft** is a complete set of styles for a site. There is one until you want to
+try another direction; **All drafts** makes, copies and deletes them.
+
+Drafts live in `~/Library/Application Support/Style Studio/library`, as plain JSON
+you can back up or keep in Git. **All drafts** can point the app at a different
+folder. Deleted drafts go to the `Deleted` folder there.
 
 ### Sites
 
-**Sites** registers a site once: its repo folder, branch, and tokens file. Each
-site keeps its own `tokens.json` in its own repo, and that file has to be on the
-branch before the app can read it. To change Dabbleon Styles itself, register
-this repo with the tokens file `tokens/tokens.json` and the build command
-`npm run tokens`.
+**Sites** registers a site once: its repo folder, branch, tokens file, and live
+address, which is where the pages are copied from. Each site keeps its own
+`tokens.json` in its own repo, and that file has to be on the branch before the app
+can read it. To change Dabbleon Styles itself, register this repo with the tokens
+file `tokens/tokens.json` and the build command `npm run tokens`.
 
-**Split** and **Flip** (press F) compare the draft with the site, using the
-tokens on the site's branch. **Load the real page** shows the deployed site.
+### What a push writes
 
-### Pushing
+A change to a shared style only edits `tokens.json`. A change to one element adds
+a style under `local` and points that element's line of CSS at it. Elements whose
+CSS isn't in the site's repo can only be changed everywhere; the toolbar says so.
 
-1. **Push…**, then tick the elements to send, or choose Everything.
-2. If they rely on a base value the site has differently, choose the site's value
-   or yours. The app lists what else yours would change.
-3. Check the before and after, and the diff.
-4. **Push**. By default this opens a pull request; a site can be set to push
-   straight to its branch instead, which goes live.
-
-A push never touches your checkout or unsaved work, and never forces. It also
-writes `tokens.meta.json` beside the tokens, recording which experiment and
-version each one came from. **History** reads that back, with the deploy status.
+If the site changed a style while you were working on it, the push window shows
+what it has now before you replace it. A push never touches your checkout or
+unsaved work, and never forces. It also writes `tokens.meta.json` beside the
+tokens, recording which draft and version each one came from.
 
 ### Letting Claude edit
 
@@ -113,9 +121,9 @@ claude mcp add --transport http style-studio http://localhost:4400/api/mcp
 ```
 
 For the Claude desktop app, use `node scripts/studio-mcp.mjs` as the command.
-Claude can change tokens, make experiments and prepare a push. It has no way to
-push; that is always your click. Its changes are marked in **Versions**, and each
-one can be undone.
+Claude works in the window you are looking at: it opens pages, selects elements and
+changes them, and you see each step. It can tick changes and open the push window,
+but it has no way to push; that is always your click. Undo works on its changes too.
 
 ## Changing Dabbleon Styles by hand
 

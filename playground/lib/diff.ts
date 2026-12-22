@@ -1,5 +1,4 @@
-import { MODES, SIZES_KEY, flatten } from '../../scripts/lib/tokens.mjs'
-import type { DiffLine, FileDiff, FlatToken, Token, Tokens, TokenValue } from './types'
+import type { DiffLine, FileDiff, TokenValue } from './types'
 
 const CONTEXT = 2
 
@@ -47,25 +46,3 @@ export function diffFile(path: string, before: string, after: string): FileDiff 
 
 export const show = (v: TokenValue | undefined) =>
   v === undefined ? 'none' : typeof v === 'string' ? v : Array.isArray(v) ? String(v[0]) : typeof v === 'object' ? `${v.offsetY} ${v.blur} ${v.color}` : String(v)
-
-/** One line per changed value: "- card.padding: {space.6} → {space.8}" */
-export function describeChanges(before: Tokens, after: Tokens): string {
-  const slots = (token?: Token) => {
-    const out: Record<string, TokenValue> = {}
-    if (!token) return out
-    out[''] = token.$value
-    Object.assign(out, token.$extensions?.[MODES])
-    for (const [size, values] of Object.entries((token.$extensions?.[SIZES_KEY] ?? {}) as Record<string, Record<string, TokenValue>>))
-      for (const [key, value] of Object.entries(values)) out[key === '$value' ? size : `${size}, ${key}`] = value
-    return out
-  }
-  const tokensOf = (tokens: Tokens) => new Map((flatten(tokens) as FlatToken[]).map((t) => [t.path, t.token]))
-  const [old, now] = [tokensOf(before), tokensOf(after)]
-  const lines: string[] = []
-  for (const path of new Set([...old.keys(), ...now.keys()])) {
-    const [a, b] = [slots(old.get(path)), slots(now.get(path))]
-    for (const key of new Set([...Object.keys(a), ...Object.keys(b)]))
-      if (JSON.stringify(a[key]) !== JSON.stringify(b[key])) lines.push(`- ${path}${key && ` (${key})`}: ${show(a[key])} → ${show(b[key])}`)
-  }
-  return lines.join('\n')
-}

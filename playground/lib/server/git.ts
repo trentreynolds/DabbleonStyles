@@ -50,16 +50,16 @@ async function repoDir(site: Site) {
 }
 
 const metaPath = (site: Site) => path.posix.join(path.posix.dirname(site.tokensPath), 'tokens.meta.json')
-const remoteRef = (site: Site) => `refs/remotes/origin/${site.branch}`
+const remoteRef = (branch: string) => `refs/remotes/origin/${branch}`
 
 /**
  * What the site's branch holds on GitHub right now. Reads git objects only, so
  * whatever is checked out or half-finished in the clone is never touched.
  */
-export async function readSite(site: Site): Promise<SiteState> {
+export async function readSite(site: Site, branch = site.branch): Promise<SiteState> {
   const dir = await repoDir(site)
-  await run('git', ['fetch', '--quiet', '--no-recurse-submodules', 'origin', `+refs/heads/${site.branch}:${remoteRef(site)}`], dir)
-  const commit = (await run('git', ['rev-parse', remoteRef(site)], dir)).trim()
+  await run('git', ['fetch', '--quiet', '--no-recurse-submodules', 'origin', `+refs/heads/${branch}:${remoteRef(branch)}`], dir)
+  const commit = (await run('git', ['rev-parse', remoteRef(branch)], dir)).trim()
   const show = async (file: string) => ((await run('git', ['ls-tree', '--name-only', commit, '--', file], dir)).trim() ? run('git', ['show', `${commit}:${file}`], dir) : null)
   const [text, metaText] = await Promise.all([show(site.tokensPath), show(metaPath(site))])
   if (text === null) throw new Problem(`${site.name} has no ${site.tokensPath} on ${site.branch} yet.`, ['The site needs its own tokens file before the app can import from it or push to it. If you just added one, it has to be merged first.'], 404)
@@ -70,6 +70,13 @@ export async function readSite(site: Site): Promise<SiteState> {
   let meta: SiteMeta = { tokens: {}, pushes: [] }
   try { if (metaText) meta = { ...meta, ...JSON.parse(metaText) } } catch { throw new Problem(`${site.name}’s ${metaPath(site)} isn’t valid JSON.`, [], 422) }
   return { commit, tokens, text, meta, metaText: metaText ?? '' }
+}
+
+/** Text files in the site's repo at a commit, by path. */
+export async function filesAt(site: Site, commit: string, wanted: (file: string) => boolean): Promise<Record<string, string>> {
+  const dir = await repoDir(site)
+  const list = (await run('git', ['ls-tree', '-r', '-z', '--name-only', commit], dir)).split('\0').filter((f) => f && wanted(f))
+  return Object.fromEntries(await Promise.all(list.map(async (file) => [file, await run('git', ['show', `${commit}:${file}`], dir)] as const)))
 }
 
 /** Commits files on top of `base` in a throwaway checkout and pushes. Never forces. */
@@ -114,6 +121,16 @@ export async function openPullRequest(site: Site, branch: string, title: string,
   if (!repo) throw new Problem('This repo isn’t on GitHub, so there is no pull request to open.')
   const out = await run('gh', ['pr', 'create', '--repo', repo, '--base', site.branch, '--head', branch, '--title', title, '--body', body], await repoDir(site))
   return out.trim().split('\n').at(-1)!
+}
+
+export const pullRequestState = async (site: Site, url: string) =>
+  (JSON.parse(await run('gh', ['pr', 'view', url, '--json', 'state'], await repoDir(site))) as { state: 'OPEN' | 'MERGED' | 'CLOSED' }).state
+
+/** Adds what a later push changed to the description of the pull request it joined. */
+export async function extendPullRequest(site: Site, url: string, title: string, added: string) {
+  const dir = await repoDir(site)
+  const { body } = JSON.parse(await run('gh', ['pr', 'view', url, '--json', 'body'], dir)) as { body: string }
+  await run('gh', ['pr', 'edit', url, '--title', title, '--body', `${body.trim()}\n\n${added}`], dir)
 }
 
 /** Vercel reports each deployment to GitHub, so gh can answer without a Vercel token. */

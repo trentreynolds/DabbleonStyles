@@ -6,7 +6,7 @@ body {
   background: var(--bg);
   color: var(--fg-primary);
   font-family: var(--font-ui);
-  font-size: var(--text-sm);
+  font-size: var(--text-base);
   line-height: var(--leading-ui);
 }
 button, input, select { font: inherit; color: inherit; }

@@ -1,19 +1,22 @@
 'use client'
 
 import { useState } from 'react'
+import { resolve } from '../../scripts/lib/tokens.mjs'
 import { FONTS, rangeFor } from '../lib/groups'
-import type { ShadowValue, TokenValue } from '../lib/types'
+import type { Mode, ShadowValue, Tokens, TokenValue } from '../lib/types'
+import { ColorField } from './ColorField'
 import styles from './studio.module.css'
 
 type Edit<T> = { path: string; value: T; onChange: (value: T) => void }
+type Place = { tokens: Tokens; mode: Mode }
 
-export function ValueEditor({ path, type, value, onChange }: Edit<TokenValue> & { type: string }) {
+/** Everything but colors, which have their own field. */
+export function ValueEditor({ path, type, value, tokens, mode, onChange }: Edit<TokenValue> & Place & { type: string }) {
   switch (type) {
-    case 'color': return <ColorEditor path={path} value={value as string} onChange={onChange} />
     case 'dimension': return <DimensionEditor path={path} value={value as string} onChange={onChange} />
     case 'number': return <NumberEditor path={path} value={value as number} onChange={onChange} {...rangeFor(path, '')} />
     case 'fontFamily': return <FontEditor path={path} value={value as string[]} onChange={onChange} />
-    case 'shadow': return <ShadowEditor path={path} value={value as ShadowValue} onChange={onChange} />
+    case 'shadow': return <ShadowEditor path={path} value={value as ShadowValue} tokens={tokens} mode={mode} onChange={onChange} />
     case 'fontWeight':
       return (
         <select className={styles.select} aria-label={path} value={String(value)} onChange={(e) => onChange(Number(e.target.value))}>
@@ -23,22 +26,6 @@ export function ValueEditor({ path, type, value, onChange }: Edit<TokenValue> & 
       )
     default: return <span className={styles.resolved}>{String(value)}</span>
   }
-}
-
-function ColorEditor({ path, value, onChange }: Edit<string>) {
-  const alpha = value.slice(7)
-  const [draft, setDraft] = useState<string | null>(null)
-  const commit = (text: string) => {
-    setDraft(text)
-    const hex = `#${text.trim().replace(/^#/, '')}`.toUpperCase()
-    if (/^#([0-9A-F]{6}|[0-9A-F]{8})$/.test(hex)) onChange(hex)
-  }
-  return (
-    <div className={styles.editor}>
-      <input type="color" aria-label={`${path} color`} value={value.slice(0, 7).toLowerCase()} onChange={(e) => { setDraft(null); onChange(e.target.value.toUpperCase() + alpha) }} />
-      <input type="text" className={styles.hex} aria-label={`${path} hex`} spellCheck={false} maxLength={9} value={draft ?? value} onChange={(e) => commit(e.target.value)} onBlur={() => setDraft(null)} />
-    </div>
-  )
 }
 
 function DimensionEditor({ path, value, onChange }: Edit<string>) {
@@ -71,7 +58,7 @@ function FontEditor({ path, value, onChange }: Edit<string[]>) {
   )
 }
 
-function ShadowEditor({ path, value, onChange }: Edit<ShadowValue>) {
+function ShadowEditor({ path, value, tokens, mode, onChange }: Edit<ShadowValue> & Place) {
   const color = value.color.slice(0, 7)
   const opacity = Math.round((parseInt(value.color.slice(7) || 'FF', 16) / 255) * 100)
   const alphaHex = (percent: number) => Math.round((Math.min(100, Math.max(0, percent)) / 100) * 255).toString(16).padStart(2, '0').toUpperCase()
@@ -95,7 +82,10 @@ function ShadowEditor({ path, value, onChange }: Edit<ShadowValue>) {
       </div>
       <div className={styles.shadowPart}>
         <span>Color</span>
-        <ColorEditor path={path} value={color} onChange={(c) => onChange({ ...value, color: c.slice(0, 7) + alphaHex(opacity) })} />
+        <div className={styles.colorRow}>
+          <ColorField label="Shadow" value={color} token={null} tokens={tokens} mode={mode}
+            onEdit={(c) => onChange({ ...value, color: String(c.startsWith('{') ? resolve(tokens, c.slice(1, -1), mode).value : c).slice(0, 7) + alphaHex(opacity) })} />
+        </div>
       </div>
     </div>
   )

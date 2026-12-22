@@ -8,6 +8,8 @@ export const MODES = "com.dabbleon.modes";
 export const WORLDS = "com.dabbleon.worlds";
 export const APPLE = "com.dabbleon.apple";
 export const SIZES_KEY = "com.dabbleon.sizes";
+/** On a `local.*` token: the one place in the site's CSS that uses it (decision 0014). */
+export const USE = "com.dabbleon.use";
 
 /** The three screen sizes a token can be overridden for. `width` is what the preview draws. */
 export const SIZES = {
@@ -223,6 +225,7 @@ const SECTIONS = [
   ["Shadow", ["shadow"]],
   ["Text roles", ["type"]],
   ["Components", ["button", "card", "input", "nav", "badge"]],
+  ["Single elements", ["local"]],
 ];
 
 export function toCss(tokens) {

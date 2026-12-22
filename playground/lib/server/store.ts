@@ -4,7 +4,7 @@ import { homedir } from 'node:os'
 import path from 'node:path'
 import { applyChanges, changesBetween } from '../../../scripts/lib/elements.mjs'
 import { serialize, validate } from '../../../scripts/lib/tokens.mjs'
-import type { By, Change, Experiment, HistoryEntry, OpenExperiment, PushRecord, Site, Snapshot, Tokens, Ui } from '../types'
+import type { By, Change, Experiment, HistoryEntry, OpenExperiment, PushRecord, Site, Snapshot, Tokens, Touch, Ui } from '../types'
 import { emit } from './bus'
 
 /** An error whose message is meant for the person using the app. */
@@ -53,9 +53,9 @@ export const newId = (name = '') => `${name.toLowerCase().replace(/[^a-z0-9]+/g,
 /* ─────────────── Experiments ─────────────── */
 
 const dirOf = (id: string) => {
-  if (!/^[a-z0-9-]+$/.test(id)) throw new Problem('That experiment doesn’t exist.', [], 404)
+  if (!/^[a-z0-9-]+$/.test(id)) throw new Problem('That draft doesn’t exist.', [], 404)
   const dir = inLibrary('experiments', id)
-  if (!existsSync(path.join(dir, 'experiment.json'))) throw new Problem('That experiment doesn’t exist.', [], 404)
+  if (!existsSync(path.join(dir, 'experiment.json'))) throw new Problem('That draft doesn’t exist.', [], 404)
   return dir
 }
 const metaOf = (id: string) => readJson<Experiment>(path.join(dirOf(id), 'experiment.json'), null as never)
@@ -87,12 +87,12 @@ const check = (tokens: Tokens, what = 'That change can’t be used.') => {
 }
 const named = (name: string) => {
   const clean = String(name ?? '').trim().slice(0, 80)
-  if (!clean) throw new Problem('Give the experiment a name.')
+  if (!clean) throw new Problem('Give the draft a name.')
   return clean
 }
 
-export function createExperiment(name: string, tokens: Tokens, options: Partial<Pick<Experiment, 'siteId' | 'forkedFrom'>> & { note?: string; by?: By } = {}): Experiment {
-  check(tokens, 'Those tokens have problems, so no experiment was created.')
+export function createExperiment(name: string, tokens: Tokens, options: Partial<Pick<Experiment, 'siteId' | 'forkedFrom' | 'touched'>> & { note?: string; by?: By; base?: Tokens | null } = {}): Experiment {
+  check(tokens, 'Those styles have problems, so no draft was created.')
   const clean = named(name)
   const id = newId(clean)
   const at = now()
@@ -101,10 +101,12 @@ export function createExperiment(name: string, tokens: Tokens, options: Partial<
     siteId: options.siteId ?? null,
     forkedFrom: options.forkedFrom ?? null,
     versions: [{ n: 1, at, note: options.note ?? 'Starting point', by: options.by ?? 'you' }],
+    ...(options.touched && { touched: options.touched }),
   }
   const text = serialize(tokens)
   write(inLibrary('experiments', id, 'versions', '1.json'), text)
   write(inLibrary('experiments', id, 'tokens.json'), text)
+  if (options.base) write(inLibrary('experiments', id, 'base.json'), serialize(options.base))
   saveMeta(meta) // last: a folder without this file isn't an experiment yet
   emit({ kind: 'library' })
   return meta
@@ -113,7 +115,7 @@ export function createExperiment(name: string, tokens: Tokens, options: Partial<
 export function forkExperiment(id: string, name: string, version: number | null, by: By = 'you') {
   const from = metaOf(id)
   const tokens = version ? versionTokens(id, version) : draftOf(id)
-  return createExperiment(name || `${from.name} copy`, tokens, { siteId: from.siteId, forkedFrom: { id, name: from.name, version }, note: `Forked from ${from.name}${version ? `, version ${version}` : ''}`, by })
+  return createExperiment(name || `${from.name} copy`, tokens, { siteId: from.siteId, base: baseOf(id), touched: from.touched, forkedFrom: { id, name: from.name, version }, note: `Forked from ${from.name}${version ? `, version ${version}` : ''}`, by })
 }
 
 export function renameExperiment(id: string, name: string) {
@@ -153,8 +155,32 @@ function saveDraft(id: string, next: Tokens, by: By, label: string) {
 }
 
 /** Replaces whole tokens, leaving everything else in the draft as it is now. */
-export function editDraft(id: string, changes: { path: string; type: string; token: unknown }[], by: By, label = 'Edited') {
+export function editDraft(id: string, changes: { path: string; type: string; token: unknown }[], by: By, label = 'Edited', touched?: Record<string, Touch>) {
+  if (touched && Object.keys(touched).length) { const meta = metaOf(id); saveMeta({ ...meta, touched: { ...meta.touched, ...touched } }) }
   saveDraft(id, applyChanges(draftOf(id), changes) as Tokens, by, label)
+}
+
+/* A site's draft remembers the styles it started from, so what you changed can
+   be told apart from what changed on the site in the meantime. */
+/** The site as it was when the draft last caught up with it. */
+export const baseOf = (id: string) => readJson<Tokens | null>(path.join(dirOf(id), 'base.json'), null)
+
+/** The draft to work on for a site: the one given, else the latest, else a new one. Brought up to date first. */
+export function draftForSite(site: Site, live: Tokens, wanted?: string | null) {
+  const own = listExperiments().filter((e) => e.siteId === site.id)
+  const draft = own.find((e) => e.id === wanted) ?? own[0]
+  if (!draft) return createExperiment(site.name, live, { siteId: site.id, base: live, note: `As ${site.name} was` }).id
+  const base = baseOf(draft.id) ?? versionTokens(draft.id, 1)
+  if (changesBetween(base, live).length) {
+    const mine = (changesBetween(base, draftOf(draft.id)) as Change[]).map((c) => ({ path: c.path, type: c.type, token: c.after }))
+    const next = applyChanges(live, mine) as Tokens
+    // Left alone if the two can't be combined; the changes list then shows everything that differs.
+    if ((validate(next) as string[]).length) return draft.id
+    write(path.join(dirOf(draft.id), 'tokens.json'), serialize(next))
+    emit({ kind: 'draft', experimentId: draft.id, by: 'you' })
+  }
+  write(path.join(dirOf(draft.id), 'base.json'), serialize(live))
+  return draft.id
 }
 export const replaceDraft = saveDraft
 
@@ -203,13 +229,23 @@ export function removeSite(id: string) {
 }
 
 export const listPushes = () => readJson<PushRecord[]>(inLibrary('pushes.json'), [])
+/** Notes which pull requests are finished, so what a closed one held goes back to being a change. */
+export function settlePushes(done: Record<string, 'MERGED' | 'CLOSED'>) {
+  writeJson(inLibrary('pushes.json'), listPushes().map((p) => (p.prUrl && done[p.prUrl] ? { ...p, done: done[p.prUrl] } : p)))
+  emit({ kind: 'library' })
+}
 export function addPush(record: PushRecord) {
   writeJson(inLibrary('pushes.json'), [...listPushes(), record])
   emit({ kind: 'library' })
 }
 
-const DEFAULT_UI: Ui = { experimentId: null, siteId: null, compare: { kind: 'site' }, view: 'draft', size: 'desktop', theme: 'light', tab: 'components', prepared: null }
-export const getUi = (): Ui => ({ ...DEFAULT_UI, ...readJson<Partial<Ui>>(path.join(HOME, 'ui.json'), {}) })
+const DEFAULT_UI: Ui = { experimentId: null, siteId: null, page: '/', size: 'desktop', theme: 'light', ticked: [] }
+/** Only the settings there are now; an older version of the app may have left others. */
+export function getUi(): Ui {
+  const saved = readJson<Partial<Ui>>(path.join(HOME, 'ui.json'), {})
+  const ui = Object.fromEntries(Object.entries(DEFAULT_UI).map(([key, value]) => [key, saved[key as keyof Ui] ?? value])) as Ui
+  return { ...ui, size: ['phone', 'tablet', 'desktop'].includes(ui.size) ? ui.size : 'desktop' }
+}
 export function setUi(patch: Partial<Ui>, by: By = 'you') {
   writeJson(path.join(HOME, 'ui.json'), { ...getUi(), ...patch })
   emit({ kind: 'ui', by })
@@ -228,8 +264,12 @@ export function snapshot(): Snapshot {
   const experiments = listExperiments()
   const sites = listSites()
   const ui = getUi()
-  if (!experiments.some((e) => e.id === ui.experimentId)) ui.experimentId = experiments[0]?.id ?? null
-  if (!sites.some((s) => s.id === ui.siteId)) ui.siteId = sites[0]?.id ?? null
-  if (ui.compare.kind === 'experiment' && !experiments.some((e) => e.id === (ui.compare as { id: string }).id)) ui.compare = { kind: 'site' }
+  const open = experiments.find((e) => e.id === ui.experimentId)
+  // A draft that belongs to no site can only be looked at on the samples.
+  const alone = open && !open.siteId && ui.siteId === null && ui.page.startsWith('sample:')
+  if (!alone && !sites.some((s) => s.id === ui.siteId)) ui.siteId = sites[0]?.id ?? null
+  // With a site there may be no draft yet; opening the site makes one.
+  if (!open) ui.experimentId = ui.siteId ? null : (experiments[0]?.id ?? null)
+  if (!ui.siteId && !ui.page.startsWith('sample:')) ui.page = 'sample:page'
   return { experiments, sites, ui, pushes: listPushes(), library: libraryDir() }
 }

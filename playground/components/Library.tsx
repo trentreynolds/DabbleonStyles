@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { ELEMENTS, elementOf } from '../../scripts/lib/elements.mjs'
 import { api } from '../lib/client'
+import { tokenName } from '../lib/names'
 import type { Experiment, OpenExperiment, PushRecord, Site, SiteState, Snapshot } from '../lib/types'
 import { ConfirmButton, Dialog, ErrorNote, when } from './Dialog'
 import { DeployStatus } from './PushDialog'
@@ -28,13 +29,13 @@ export function LibraryDialog({ data, onOpen, onClose }: { data: Snapshot; onOpe
   const create = () => act(async () => {
     const [kind, id] = from.split(':')
     const site = data.sites.find((s) => s.id === id)
-    onOpen(kind === 'site' ? await api.importSite(id, name || `${site?.name} draft`) : await api.create(name || 'New experiment'))
+    onOpen(kind === 'site' ? await api.importSite(id, name || `${site?.name} draft`) : await api.create(name || 'New draft'))
   })
   return (
-    <Dialog title="Library" intro="Experiments are yours to try things in. No site changes until you push." onClose={onClose}>
+    <Dialog title="All drafts" intro="Try different directions side by side. No site changes until you push." onClose={onClose}>
       <ErrorNote error={error} />
       <form className={styles.newRow} onSubmit={(e) => { e.preventDefault(); create() }}>
-        <label className={styles.formRow}>New experiment
+        <label className={styles.formRow}>New draft
           <input className={styles.search} placeholder="Name" value={name} onChange={(e) => setName(e.target.value)} />
         </label>
         <label className={styles.formRow}>Start from
@@ -76,7 +77,7 @@ export function LibraryDialog({ data, onOpen, onClose }: { data: Snapshot; onOpe
         </label>
         <button className={styles.button} disabled={busy || dir === data.library}>Use this folder</button>
       </form>
-      <p className={styles.empty}>Changing the folder opens the library that is there, or starts one. It doesn’t move your experiments. Deleted ones go to its Deleted folder.</p>
+      <p className={styles.empty}>Changing the folder opens the library that is there, or starts one. It doesn’t move your drafts. Deleted ones go to its Deleted folder.</p>
     </Dialog>
   )
 }
@@ -84,7 +85,7 @@ export function LibraryDialog({ data, onOpen, onClose }: { data: Snapshot; onOpe
 export function VersionsDialog({ experiment, onView, onChanged, onOpen, onClose }: { experiment: OpenExperiment; onView: (n: number) => void; onChanged: () => void; onOpen: (e: Experiment) => void; onClose: () => void }) {
   const { error, act } = useAction()
   return (
-    <Dialog title={`${experiment.name}: versions and changes`} onClose={onClose}>
+    <Dialog title={`${experiment.name}: versions and history`} onClose={onClose}>
       <ErrorNote error={error} />
       <h3 className={styles.listTitle}>Saved versions</h3>
       <ul className={styles.rows}>
@@ -104,7 +105,7 @@ export function VersionsDialog({ experiment, onView, onChanged, onOpen, onClose 
           <li key={h.id}>
             <div className={styles.rowMain}>
               <span>{h.by === 'claude' && <span className={styles.sizeBadge}>Claude</span>} {h.label}</span>
-              <span className={styles.note}>{when(h.at)}. {h.changes.slice(0, 3).map((c) => c.path).join(', ')}{h.changes.length > 3 && ` and ${h.changes.length - 3} more`}</span>
+              <span className={styles.note}>{when(h.at)}. {h.changes.slice(0, 3).map((c) => tokenName(c.path)).join(', ')}{h.changes.length > 3 && ` and ${h.changes.length - 3} more`}</span>
             </div>
             <button type="button" className={styles.button} onClick={() => act(async () => { await api.undoEntry(experiment.id, h.id); onChanged() })}>Undo this</button>
           </li>
@@ -138,7 +139,7 @@ export function SitesDialog({ sites, onClose }: { sites: Site[]; onClose: () => 
         {field('repo', 'Repo', 'The folder of your local clone. A Git address also works; the app then keeps its own copy.')}
         {field('branch', 'Branch')}
         {field('tokensPath', 'Tokens file', 'Path inside the repo.')}
-        {field('url', 'Live address', 'Used for the real-site view.')}
+        {field('url', 'Live address', 'Where the pages you see here are copied from.')}
         {field('build', 'Build command', 'Optional. Only for repos that commit generated files. Runs on this Mac before each push.')}
         <label className={styles.formRow}>When I push
           <select className={styles.select} value={site.push} onChange={(e) => { setSaved(false); setSite({ ...site, push: e.target.value as Site['push'] }) }}>
@@ -179,7 +180,7 @@ export function SiteHistoryDialog({ data, site, onOpen, onClose }: { data: Snaps
   const pending = data.pushes.filter((p) => p.siteId === site.id && !state?.meta.pushes.some((m) => m.id === p.id)).reverse()
   const byExperiment = Object.entries(Object.groupBy(data.pushes, (p: PushRecord) => p.experimentId)) as [string, PushRecord[]][]
   return (
-    <Dialog title={`${site.name}: where its styles came from`} onClose={onClose}>
+    <Dialog title={`${site.name}: what has been pushed`} onClose={onClose}>
       <ErrorNote error={error} />
       {!state && !error && <p className={styles.empty} role="status">Reading the site’s repo…</p>}
       {pending.length > 0 && (
@@ -195,7 +196,7 @@ export function SiteHistoryDialog({ data, site, onOpen, onClose }: { data: Snaps
           <h3 className={styles.listTitle}>On the site now</h3>
           {pieces.length === 0 && <p className={styles.empty}>Nothing on {site.branch} has come from Style Studio yet.</p>}
           <ul className={styles.rows}>{ELEMENTS.flatMap((e) => pieces.filter((p) => p.element === e.id).map((p) => (
-            <li key={`${e.id}${p.id}${p.version}`}><div className={styles.rowMain}><strong>{e.name}</strong><span className={styles.note}>{p.count} {p.count === 1 ? 'token' : 'tokens'}, {when(p.at)}</span></div><span>{source(p.id, p.name, p.version)}</span></li>
+            <li key={`${e.id}${p.id}${p.version}`}><div className={styles.rowMain}><strong>{e.name}</strong><span className={styles.note}>{p.count} {p.count === 1 ? 'style' : 'styles'}, {when(p.at)}</span></div><span>{source(p.id, p.name, p.version)}</span></li>
           )))}</ul>
           {state.meta.pushes.length > 0 && <>
             <h3 className={styles.listTitle}>Timeline</h3>
@@ -207,7 +208,7 @@ export function SiteHistoryDialog({ data, site, onOpen, onClose }: { data: Snaps
       )}
       {byExperiment.length > 0 && (
         <>
-          <h3 className={styles.listTitle}>What each experiment has given, across all sites</h3>
+          <h3 className={styles.listTitle}>What each draft has given, across all sites</h3>
           <ul className={styles.rows}>{byExperiment.map(([id, list]) => (
             <li key={id}><div className={styles.rowMain}><strong>{experiment(id)?.name ?? list[0].experiment}</strong><span className={styles.note}>{list.map((p) => `${p.elements.join(', ')} to ${p.site}`).join('; ')}</span></div></li>
           ))}</ul>

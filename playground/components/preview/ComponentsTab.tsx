@@ -42,7 +42,7 @@ export function ComponentsTab() {
       </Section>
 
       <Section title="Form">
-        <form className={styles.form} onSubmit={(e) => e.preventDefault()}>
+        <form className={styles.form}>
           <div className={styles.field}>
             <label htmlFor="name">Name</label>
             <input id="name" className="ds-input" placeholder="Who should we reply to?" />
