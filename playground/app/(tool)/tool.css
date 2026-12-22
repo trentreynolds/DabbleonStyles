@@ -1,0 +1,13 @@
+*, *::before, *::after { box-sizing: border-box; }
+body {
+  margin: 0;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--fg-primary);
+  font-family: var(--font-ui);
+  font-size: var(--text-sm);
+  line-height: var(--leading-ui);
+}
+button, input, select { font: inherit; color: inherit; }
+:focus-visible { outline: var(--border-thick) solid var(--focus-ring); outline-offset: 1px; }

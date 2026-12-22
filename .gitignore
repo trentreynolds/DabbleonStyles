@@ -8,3 +8,10 @@ node_modules/
 
 # Claude Code per-machine settings — CLAUDE.md is the shared part.
 .claude/settings.local.json
+
+# Style Playground
+.next/
+next-env.d.ts
+*.tsbuildinfo
+# Written by `next dev` on every start
+playground/AGENTS.md

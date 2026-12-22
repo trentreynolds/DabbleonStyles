@@ -6,16 +6,17 @@
 npm i @fontsource-variable/jost @fontsource/spectral
 ```
 
-Copy `web/tokens.css` and `web/base.css` into your project (or add this repo as a
-git submodule and import from it). Then in your root layout:
+Add this repo as a git submodule (steps in the [README](../README.md#using-it-in-a-site)).
+Then in your root layout:
 
 ```js
 import "@fontsource-variable/jost";
 import "@fontsource/spectral/400.css";
 import "@fontsource/spectral/400-italic.css";
 import "@fontsource/spectral/600.css";
-import "./styles/tokens.css";
-import "./styles/base.css";
+import "../../vendor/dabbleon-styles/dist/tokens.css";
+import "../../vendor/dabbleon-styles/web/base.css";
+import "../../vendor/dabbleon-styles/web/components.css"; // optional
 ```
 
 Use tokens at call sites:
@@ -29,6 +30,14 @@ Use tokens at call sites:
 }
 .card h3 { font-size: var(--text-lg); }
 .card p  { color: var(--fg-secondary); }
+```
+
+In TypeScript, `dist/tokens.ts` gives checked names:
+
+```tsx
+import { vars } from "../../vendor/dabbleon-styles/dist/tokens";
+
+<div style={{ padding: vars["space.6"], color: vars["color.fgSecondary"] }} />
 ```
 
 ### With Tailwind
@@ -85,11 +94,12 @@ VStack(alignment: .leading, spacing: DS.Space.s5) {
 
 ## Changing a token
 
-Edit `tokens/tokens.json`, then:
+Run `npm run studio`, or edit `tokens/tokens.json` by hand and then:
 
 ```bash
-node scripts/build-tokens.mjs
+npm run tokens
 ```
 
-Never edit `web/tokens.css` or `apple/DesignTokens.swift` directly — they are
-regenerated and your change will be lost.
+Never edit the generated files (`dist/`, `web/tokens.css`,
+`apple/DesignTokens.swift`) directly — they are regenerated and your change will
+be lost.

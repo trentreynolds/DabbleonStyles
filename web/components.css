@@ -1,0 +1,117 @@
+/* Buttons, cards and inputs wired to the component tokens. Optional: import
+   after base.css if you want the classes, or read the same --button-*, --card-*,
+   --input-*, --nav-* and --badge-* variables from your own components. Style Playground previews
+   these exact rules.
+
+   data-state="hover" draws the hover look without a pointer, for specimens. */
+
+.ds-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--button-min-height);
+  padding: var(--button-padding-y) var(--button-padding-x);
+  border: var(--button-border-width) solid var(--button-secondary-border);
+  border-radius: var(--button-radius);
+  background: var(--button-secondary-bg);
+  color: var(--button-secondary-fg);
+  font-family: var(--button-font-family);
+  font-size: max(var(--button-font-size), var(--ui-font-min-size));
+  font-weight: var(--button-font-weight);
+  line-height: var(--leading-ui);
+  text-decoration: none;
+  cursor: pointer;
+}
+.ds-button:is(:hover, [data-state="hover"]) {
+  background: var(--button-secondary-bg-hover);
+  color: var(--button-secondary-fg-hover);
+  border-color: var(--button-secondary-border-hover);
+}
+.ds-button:disabled {
+  background: var(--button-secondary-bg-disabled);
+  color: var(--button-secondary-fg-disabled);
+  border-color: var(--button-secondary-border-disabled);
+  cursor: not-allowed;
+}
+
+.ds-button--primary {
+  background: var(--button-primary-bg);
+  color: var(--button-primary-fg);
+  border-color: var(--button-primary-border);
+}
+.ds-button--primary:is(:hover, [data-state="hover"]) {
+  background: var(--button-primary-bg-hover);
+  color: var(--button-primary-fg-hover);
+  border-color: var(--button-primary-border-hover);
+}
+.ds-button--primary:disabled {
+  background: var(--button-primary-bg-disabled);
+  color: var(--button-primary-fg-disabled);
+  border-color: var(--button-primary-border-disabled);
+}
+
+.ds-button--ghost {
+  background: var(--button-ghost-bg);
+  color: var(--button-ghost-fg);
+  border-color: var(--button-ghost-border);
+}
+.ds-button--ghost:is(:hover, [data-state="hover"]) {
+  background: var(--button-ghost-bg-hover);
+  color: var(--button-ghost-fg-hover);
+  border-color: var(--button-ghost-border-hover);
+}
+.ds-button--ghost:disabled {
+  background: var(--button-ghost-bg-disabled);
+  color: var(--button-ghost-fg-disabled);
+  border-color: var(--button-ghost-border-disabled);
+}
+
+.ds-card {
+  padding: var(--card-padding);
+  border: var(--card-border-width) solid var(--card-border-color);
+  border-radius: var(--card-radius);
+  background: var(--card-bg);
+  box-shadow: var(--card-shadow);
+}
+
+.ds-input {
+  width: 100%;
+  min-height: var(--input-height);
+  padding: 0 var(--input-padding-x);
+  border: var(--input-border-width) solid var(--input-border-color);
+  border-radius: var(--input-radius);
+  background: var(--input-bg);
+  color: var(--input-fg);
+}
+.ds-input:is(:focus-visible, [data-state="focus"]) {
+  outline: var(--input-focus-ring-width) solid var(--input-focus-ring-color);
+  outline-offset: 0;
+}
+
+/* The bar only: links and layout inside it. Page gutters are the site's. */
+.ds-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--nav-gap);
+  padding-block: var(--nav-padding-y);
+  border-bottom: var(--nav-border-width) solid var(--nav-border-color);
+  background: var(--nav-bg);
+  color: var(--nav-fg-active);
+}
+.ds-nav ul { display: flex; flex-wrap: wrap; gap: var(--nav-gap); margin: 0; padding: 0; list-style: none; }
+.ds-nav li a { color: var(--nav-fg); font-size: max(var(--nav-font-size), var(--ui-font-min-size)); text-decoration: none; }
+.ds-nav li a:hover { color: var(--nav-fg-hover); }
+.ds-nav li a[aria-current] { color: var(--nav-fg-active); text-decoration: underline; text-decoration-color: var(--nav-indicator); text-underline-offset: var(--space-2); }
+
+/* Drawn in the current text color; set `color` to a role for a tone. */
+.ds-badge {
+  display: inline-block;
+  padding: var(--badge-padding-y) var(--badge-padding-x);
+  border: var(--badge-border-width) solid currentColor;
+  border-radius: var(--badge-radius);
+  font-family: var(--type-caption-family);
+  font-size: max(var(--badge-font-size), var(--ui-font-min-size));
+  line-height: var(--type-caption-line-height);
+}

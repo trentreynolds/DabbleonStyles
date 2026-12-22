@@ -108,6 +108,11 @@ public enum DS {
         public static let accentLaser900 = Color(hex: "#561515")
         public static let pageGradientfrom = Color(hex: "#F2F1F1")
         public static let pageGradientto = Color(hex: "#DAD9D9")
+        public static let successDark = Color(hex: "#7DB383")
+        public static let warningDark = Color(hex: "#D2A567")
+        public static let dangerDark = Color(hex: "#E08B7D")
+        public static let infoDark = Color(hex: "#86AFCF")
+        public static let transparent = Color(hex: "#00000000")
     }
 
     // MARK: - Semantic colors (adaptive)
@@ -132,5 +137,185 @@ public enum DS {
         public static let borderOnInverse = Color(light: "#3D3C37", dark: "#575650")
         public static let bgGradientFrom = Color(light: "#F2F1F1", dark: "#181713")
         public static let bgGradientTo = Color(light: "#DAD9D9", dark: "#0F0E0B")
+        public static let brand = Color(light: "#8C5921", dark: "#D2A567")
+        public static let success = Color(light: "#3F6F44", dark: "#7DB383")
+        public static let warning = Color(light: "#B9803A", dark: "#D2A567")
+        public static let danger = Color(light: "#9E3B2C", dark: "#E08B7D")
+        public static let info = Color(light: "#3A5F7D", dark: "#86AFCF")
+    }
+
+    // MARK: - Border widths
+    public enum BorderWidth {
+        public static let hairline: CGFloat = 1
+        public static let thick: CGFloat = 2
+    }
+
+    // MARK: - Shadow
+    public struct ShadowStyle: Sendable {
+        public let color: Color
+        public let radius: CGFloat
+        public let x: CGFloat
+        public let y: CGFloat
+    }
+
+    // MARK: - Shadow scale
+    public enum Shadow {
+        public static let none = ShadowStyle(color: Color(hex: "#00000000"), radius: 0, x: 0, y: 0)
+        public static let sm = ShadowStyle(color: Color(hex: "#0F0E0B14"), radius: 1, x: 0, y: 1)
+        public static let md = ShadowStyle(color: Color(hex: "#0F0E0B1F"), radius: 6, x: 0, y: 4)
+        public static let lg = ShadowStyle(color: Color(hex: "#0F0E0B29"), radius: 16, x: 0, y: 12)
+    }
+
+    // MARK: - Font families
+    public enum FontFamily {
+        public static let display = "Jost"
+        public static let ui = "Jost"
+        public static let body = "Spectral"
+        public static let mono = "SF Mono"
+    }
+
+    // MARK: - Text roles
+    public enum TypeRole {
+        public enum Display {
+            public static let family = "Jost"
+            public static let size: CGFloat = 48
+            public static let lineHeight: CGFloat = 1.1
+            public static let weight: SwiftUI.Font.Weight = .semibold
+            public static let letterSpacing: CGFloat = -0.96
+        }
+        public enum H1 {
+            public static let family = "Jost"
+            public static let size: CGFloat = 36
+            public static let lineHeight: CGFloat = 1.1
+            public static let weight: SwiftUI.Font.Weight = .semibold
+            public static let letterSpacing: CGFloat = -0.72
+        }
+        public enum H2 {
+            public static let family = "Jost"
+            public static let size: CGFloat = 30
+            public static let lineHeight: CGFloat = 1.1
+            public static let weight: SwiftUI.Font.Weight = .semibold
+            public static let letterSpacing: CGFloat = -0.6
+        }
+        public enum H3 {
+            public static let family = "Jost"
+            public static let size: CGFloat = 24
+            public static let lineHeight: CGFloat = 1.1
+            public static let weight: SwiftUI.Font.Weight = .semibold
+            public static let letterSpacing: CGFloat = -0.24
+        }
+        public enum H4 {
+            public static let family = "Jost"
+            public static let size: CGFloat = 21
+            public static let lineHeight: CGFloat = 1.1
+            public static let weight: SwiftUI.Font.Weight = .semibold
+            public static let letterSpacing: CGFloat = -0.21
+        }
+        public enum Body {
+            public static let family = "Spectral"
+            public static let size: CGFloat = 16
+            public static let lineHeight: CGFloat = 1.65
+            public static let weight: SwiftUI.Font.Weight = .regular
+            public static let letterSpacing: CGFloat = 0
+        }
+        public enum Small {
+            public static let family = "Spectral"
+            public static let size: CGFloat = 14
+            public static let lineHeight: CGFloat = 1.65
+            public static let weight: SwiftUI.Font.Weight = .regular
+            public static let letterSpacing: CGFloat = 0
+        }
+        public enum Caption {
+            public static let family = "Jost"
+            public static let size: CGFloat = 13
+            public static let lineHeight: CGFloat = 1.45
+            public static let weight: SwiftUI.Font.Weight = .regular
+            public static let letterSpacing: CGFloat = 0
+        }
+    }
+
+    // MARK: - Components
+    public enum Component {
+        public enum Button {
+            public static let paddingX: CGFloat = 16
+            public static let paddingY: CGFloat = 8
+            public static let minHeight: CGFloat = 44
+            public static let radius: CGFloat = 4
+            public static let borderWidth: CGFloat = 1
+            public static let fontFamily = "Jost"
+            public static let fontSize: CGFloat = 14
+            public static let fontWeight: SwiftUI.Font.Weight = .regular
+            public enum Primary {
+                public static let bg = Color(light: "#8C5921", dark: "#D2A567")
+                public static let fg = Color(light: "#FFFFFF", dark: "#0F0E0B")
+                public static let border = Color(light: "#8C5921", dark: "#D2A567")
+                public static let bgHover = Color(light: "#73481B", dark: "#E4C69C")
+                public static let fgHover = Color(light: "#FFFFFF", dark: "#0F0E0B")
+                public static let borderHover = Color(light: "#73481B", dark: "#E4C69C")
+                public static let bgDisabled = Color(light: "#F2F2EF", dark: "#272621")
+                public static let fgDisabled = Color(light: "#78776F", dark: "#78776F")
+                public static let borderDisabled = Color(light: "#E4E3DE", dark: "#272621")
+            }
+            public enum Secondary {
+                public static let bg = Color(light: "#FFFFFF", dark: "#181713")
+                public static let fg = Color(light: "#181713", dark: "#F2F2EF")
+                public static let border = Color(light: "#E4E3DE", dark: "#272621")
+                public static let bgHover = Color(light: "#F2F2EF", dark: "#272621")
+                public static let fgHover = Color(light: "#181713", dark: "#F2F2EF")
+                public static let borderHover = Color(light: "#E4E3DE", dark: "#272621")
+                public static let bgDisabled = Color(light: "#F2F2EF", dark: "#272621")
+                public static let fgDisabled = Color(light: "#78776F", dark: "#78776F")
+                public static let borderDisabled = Color(light: "#E4E3DE", dark: "#272621")
+            }
+            public enum Ghost {
+                public static let bg = Color(light: "#00000000", dark: "#00000000")
+                public static let fg = Color(light: "#8C5921", dark: "#D2A567")
+                public static let border = Color(light: "#00000000", dark: "#00000000")
+                public static let bgHover = Color(light: "#FBF5EC", dark: "#2A1A0A")
+                public static let fgHover = Color(light: "#73481B", dark: "#E4C69C")
+                public static let borderHover = Color(light: "#00000000", dark: "#00000000")
+                public static let bgDisabled = Color(light: "#00000000", dark: "#00000000")
+                public static let fgDisabled = Color(light: "#78776F", dark: "#78776F")
+                public static let borderDisabled = Color(light: "#00000000", dark: "#00000000")
+            }
+        }
+        public enum Card {
+            public static let padding: CGFloat = 24
+            public static let radius: CGFloat = 8
+            public static let shadow = ShadowStyle(color: Color(hex: "#00000000"), radius: 0, x: 0, y: 0)
+            public static let borderWidth: CGFloat = 1
+            public static let borderColor = Color(light: "#E4E3DE", dark: "#272621")
+            public static let bg = Color(light: "#FFFFFF", dark: "#181713")
+        }
+        public enum Input {
+            public static let height: CGFloat = 44
+            public static let paddingX: CGFloat = 12
+            public static let radius: CGFloat = 4
+            public static let borderWidth: CGFloat = 1
+            public static let borderColor = Color(light: "#CFCEC8", dark: "#3D3C37")
+            public static let bg = Color(light: "#FFFFFF", dark: "#181713")
+            public static let fg = Color(light: "#181713", dark: "#F2F2EF")
+            public static let focusRingColor = Color(light: "#B9803A", dark: "#D2A567")
+            public static let focusRingWidth: CGFloat = 2
+        }
+        public enum Nav {
+            public static let bg = Color(light: "#FFFFFF", dark: "#181713")
+            public static let fg = Color(light: "#575650", dark: "#A9A8A1")
+            public static let fgHover = Color(light: "#181713", dark: "#F2F2EF")
+            public static let fgActive = Color(light: "#181713", dark: "#F2F2EF")
+            public static let indicator = Color(light: "#8C5921", dark: "#D2A567")
+            public static let borderColor = Color(light: "#E4E3DE", dark: "#272621")
+            public static let borderWidth: CGFloat = 1
+            public static let paddingY: CGFloat = 12
+            public static let gap: CGFloat = 16
+            public static let fontSize: CGFloat = 16
+        }
+        public enum Badge {
+            public static let paddingX: CGFloat = 8
+            public static let paddingY: CGFloat = 2
+            public static let radius: CGFloat = 9999
+            public static let borderWidth: CGFloat = 1
+            public static let fontSize: CGFloat = 13
+        }
     }
 }

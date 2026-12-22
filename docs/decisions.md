@@ -231,3 +231,84 @@ at the document level; that is a per-project decision, not a system one.
 
 **Revisit if:** a project wants a theme toggle rather than a pin. The tokens
 already support it — only a control and a persistence choice are missing.
+
+---
+
+## 0009 — tokens.json is the source of truth, edited in Style Playground
+**Date:** 2026-12 · **Status:** adopted
+
+`tokens/tokens.json` is where styles are decided. Style Playground
+(`npm run playground`) edits it visually and runs the generator on save. Figma is
+out of the loop.
+
+**Why:** designing in Figma and syncing down took too many steps, and things
+drifted. The playground shows changes on real components through the same code
+that prints the shipped CSS, so there is nothing to sync.
+
+**Replaces:** the Figma sync drafted on the `figma-sync` branch, which was also
+numbered 0009 and never merged. On 2026-12-21 all of the Figma library's
+variables were compared with `tokens.json` and matched, so no Figma edits were
+lost.
+
+**Revisit if:** mockups in Figma become common enough to want a one-way export.
+Figma never writes back.
+
+---
+
+## 0010 — W3C token format, with text roles, shadows and component tokens
+**Date:** 2026-12 · **Status:** adopted; values marked below are provisional
+
+`tokens.json` moves to the W3C design-token shape (`$value`, `$type`, `{alias}`).
+Raw colors are now `palette.*` and roles are `color.*`, so `{color.accent}` means
+the role. No existing CSS variable or Swift name changed, and no value changed.
+
+- Dimensions and colors are plain strings (`"4px"`, `"#8C5921"`), not the
+  spec's newer object form, because they are easier to read and diff by hand.
+- The format has no standard for modes, so dark and world values live in
+  `$extensions["com.dabbleon.modes"]`.
+
+**Added:** text roles (`type.*`), `shadow.*`, `color.brand`, status roles, and
+`button`, `card` and `input` tokens. `base.css` now reads the text roles and the
+secondary button; its result is unchanged.
+
+**Provisional, chosen to have a starting point:**
+
+- `color.brand` points at `color.accent`.
+- `shadow.sm/md/lg`. Cards point at `shadow.none`; borders still come first.
+- Dark status colors: `#7DB383`, `#D2A567`, `#E08B7D`, `#86AFCF`, all above 6.9:1
+  on the dark surface. The light ones measured 2.7 to 3.1:1 there, except warning.
+- `color.warning` in light is the existing `#B9803A`, 3.4:1 on white. Below AA
+  for text; not changed here.
+
+---
+
+## 0011 — A world inside a light-pinned page stays light
+**Date:** 2026-12 · **Status:** adopted
+
+0008 let `data-theme="light"` beat the OS, but only for the element carrying it.
+A `[data-world]` nested in a pinned page still took the dark accent on a dark OS.
+On dabbleon.com that put the dark-mode pink on the light Artist Laser page. The
+selector now checks the root as well.
+
+---
+
+## 0012 — Style Studio: experiments, and a tokens file per site
+**Date:** 2026-12 · **Status:** adopted
+
+Style Playground becomes Style Studio. It edits experiments kept outside any
+repo, and pushes chosen elements to a site. This changes two parts of 0009: the
+app no longer saves straight to `tokens/tokens.json`, and a site may keep its own
+`styles/tokens.json`, which then decides that site's values. This repo still owns
+the token names, the generator and the base styles.
+
+- **Size overrides** live in `$extensions["com.dabbleon.sizes"]`. Phone is up to
+  767px, tablet 768 to 1279px, desktop from 1280px. Swift ignores them.
+- **Pushing is a person's click.** Claude can prepare a push but not send one.
+- **`tokens.meta.json`** records where each pushed token came from. A commit can't
+  contain its own hash, so it holds a push id that also appears in the commit.
+
+**Added:** `nav.*` and `badge.*` tokens, with `.ds-nav` and `.ds-badge`, so both
+can be styled and pushed on their own. They point at existing base tokens; the
+values are a starting point.
+
+**Revisit if:** sites drift so far apart that sharing token names stops helping.
